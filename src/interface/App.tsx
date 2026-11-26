@@ -50,19 +50,20 @@ export function App() {
   return (
     <div className="min-h-dvh bg-zinc-50 text-zinc-900 dark:bg-[#0f1113] dark:text-zinc-100">
       <header className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-zinc-50/85 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur dark:bg-[#0f1113]/85 lg:px-8">
-        <div>
+        <div className="min-w-0">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">{visao ? formatarDataISO(visao.hoje) : ' '}</p>
           <h1 className="text-lg font-semibold">Início</h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           {import.meta.env.DEV && (
             <button
               type="button"
               onClick={restaurar}
               disabled={ocupado}
-              className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+              aria-label="Restaurar dados de exemplo"
+              className="rounded-lg px-2 py-1.5 text-xs text-zinc-500 hover:bg-zinc-100 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-900"
             >
-              Restaurar exemplo
+              Restaurar
             </button>
           )}
           <button
@@ -70,7 +71,7 @@ export function App() {
             onClick={alternarTema}
             className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-900"
           >
-            {tema === 'escuro' ? 'Modo claro' : 'Modo escuro'}
+            {tema === 'escuro' ? 'Claro' : 'Escuro'}
           </button>
         </div>
       </header>

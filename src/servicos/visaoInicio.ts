@@ -4,6 +4,12 @@ import type { Cadastros, Evento } from '../dominio/tipos'
 
 const ABREV = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
+/** Rótulo curto de um mês de fatura: 'AAAA-MM' -> 'mar/26'. */
+export function rotuloRef(ref: string): string {
+  const mes = Number(ref.slice(5, 7))
+  return `${ABREV[mes - 1]}/${ref.slice(2, 4)}`
+}
+
 export interface PontoEvolucao {
   ref: RefFatura
   rotulo: string
@@ -41,10 +47,9 @@ export function montarVisaoInicio(cadastros: Cadastros, eventos: Evento[], hoje:
     const inicio = fimDoMes(adicionarMeses(ref, -1))
     const fim = ref === refHoje ? hoje : fimDoMes(ref)
     const e = calcularEvolucao(cadastros, eventos, inicio, fim)
-    const mes = Number(ref.slice(5, 7))
     return {
       ref,
-      rotulo: `${ABREV[mes - 1]}/${ref.slice(2, 4)}`,
+      rotulo: rotuloRef(ref),
       patrimonioFinal: e.patrimonioFinal,
       variacao: e.variacao,
       dinheiroNovo: e.dinheiroNovo,

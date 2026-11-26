@@ -37,7 +37,7 @@ function concluida(tx: IDBTransaction): Promise<void> {
 
 /**
  * Adaptador IndexedDB para o protótipo (armazenamento local no navegador).
- * Para a fase com backend, basta criar outro adaptador que implemente RepositorioFinanceiro.
+ * Para o backend futuro, basta outro adaptador que implemente RepositorioFinanceiro.
  */
 export function criarRepositorioIndexedDB(): RepositorioFinanceiro {
   let banco: Promise<IDBDatabase> | undefined
@@ -63,6 +63,14 @@ export function criarRepositorioIndexedDB(): RepositorioFinanceiro {
       const db = await obterBanco()
       const tx = db.transaction(LOJA_CADASTROS, 'readwrite')
       tx.objectStore(LOJA_CADASTROS).put(cadastros, CHAVE_CADASTROS)
+      await concluida(tx)
+    },
+
+    async limparTudo() {
+      const db = await obterBanco()
+      const tx = db.transaction([LOJA_EVENTOS, LOJA_CADASTROS], 'readwrite')
+      tx.objectStore(LOJA_EVENTOS).clear()
+      tx.objectStore(LOJA_CADASTROS).clear()
       await concluida(tx)
     },
   }

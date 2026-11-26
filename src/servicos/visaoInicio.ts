@@ -1,0 +1,74 @@
+import { adicionarMeses, fimDoMes, refDe, type DataISO, type RefFatura } from '../dominio/datas'
+import { calcularDisponibilidade, calcularEvolucao, calcularSnapshot, somarDespesasPrevistas } from '../dominio/patrimonio'
+import type { Cadastros, Evento } from '../dominio/tipos'
+
+const ABREV = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+export interface PontoEvolucao {
+  ref: RefFatura
+  rotulo: string
+  patrimonioFinal: number
+  variacao: number
+  dinheiroNovo: number
+  rendimentosLiquidos: number
+  valorizacao: number
+  aportes: number
+}
+
+export interface VisaoInicio {
+  hoje: DataISO
+  patrimonioLiquido: number
+  variacaoMes: number
+  variacaoMesPercentual: number | null
+  caixaTotal: number
+  faturasAbertas: number
+  disponivelParaGastar: number
+  comprometimentoFuturo: number
+  evolucao: PontoEvolucao[]
+  mesAtual: PontoEvolucao
+}
+
+/**
+ * Organiza, para a tela Início, os resultados já calculados pelo domínio.
+ * Não há cálculo financeiro novo aqui: cada número vem de calcularSnapshot,
+ * calcularDisponibilidade ou calcularEvolucao.
+ */
+export function montarVisaoInicio(cadastros: Cadastros, eventos: Evento[], hoje: DataISO): VisaoInicio {
+  const refHoje = refDe(hoje)
+  const refs = Array.from({ length: 12 }, (_, i) => adicionarMeses(refHoje, i - 11))
+
+  const evolucao: PontoEvolucao[] = refs.map((ref) => {
+    const inicio = fimDoMes(adicionarMeses(ref, -1))
+    const fim = ref === refHoje ? hoje : fimDoMes(ref)
+    const e = calcularEvolucao(cadastros, eventos, inicio, fim)
+    const mes = Number(ref.slice(5, 7))
+    return {
+      ref,
+      rotulo: `${ABREV[mes - 1]}/${ref.slice(2, 4)}`,
+      patrimonioFinal: e.patrimonioFinal,
+      variacao: e.variacao,
+      dinheiroNovo: e.dinheiroNovo,
+      rendimentosLiquidos: e.rendimentosLiquidos,
+      valorizacao: e.valorizacao,
+      aportes: e.aportes,
+    }
+  })
+
+  const snap = calcularSnapshot(cadastros, eventos, hoje)
+  const disp = calcularDisponibilidade(snap, somarDespesasPrevistas([], hoje))
+  const mesAtual = evolucao[evolucao.length - 1]
+  const inicioMes = mesAtual.patrimonioFinal - mesAtual.variacao
+
+  return {
+    hoje,
+    patrimonioLiquido: snap.patrimonioLiquido,
+    variacaoMes: mesAtual.variacao,
+    variacaoMesPercentual: inicioMes !== 0 ? (mesAtual.variacao / inicioMes) * 100 : null,
+    caixaTotal: snap.caixa,
+    faturasAbertas: snap.faturasAteAtual,
+    disponivelParaGastar: disp.disponivelParaGastar,
+    comprometimentoFuturo: disp.comprometimentoFuturo,
+    evolucao,
+    mesAtual,
+  }
+}

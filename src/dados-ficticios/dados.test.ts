@@ -71,9 +71,8 @@ describe('dados fictícios', () => {
     expect(eventos.some((e) => e.id === '2026-03-master-lazer-estorno')).toBe(true)
     const master = cadastros.cartoes.find((c) => c.id === 'master')!
     const marco = calcularFaturas(master, eventos, '2026-04-06').find((f) => f.ref === '2026-03')!
-    const compraCancelada = eventos.find((e) => e.id === '2026-03-master-lazer')
-    if (!compraCancelada || compraCancelada.tipo !== 'compra_cartao') throw new Error('compra não encontrada')
-    expect(marco.valorTotal).toBeLessThan(compraCancelada.valor + marco.valorTotal)
+    // a fatura de março tem só a compra de mercado (R$ 490,00); o lazer de R$ 160,00 foi estornado
+    expect(marco.valorTotal).toBe(49000)
   })
 
   it('restaurar os dados gera exatamente o mesmo patrimônio', async () => {

@@ -5,9 +5,14 @@ import type { Cadastros, Evento } from './tipos'
 
 const DATA_VALIDA = /^\d{4}-\d{2}-\d{2}$/
 
+const CADASTROS_FEMININOS = new Set(['Conta', 'Conta de origem', 'Conta de destino', 'Dívida'])
+
 function encontrar<T extends { id: string }>(lista: T[], id: string, rotulo: string): T {
   const item = lista.find((i) => i.id === id)
-  if (!item) throw new Error(`${rotulo} não encontrado: ${id}`)
+  if (!item) {
+    const participio = CADASTROS_FEMININOS.has(rotulo) ? 'encontrada' : 'encontrado'
+    throw new Error(`${rotulo} não ${participio}: ${id}`)
+  }
   return item
 }
 

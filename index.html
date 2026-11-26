@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f1113" />
+    <meta name="description" content="Controle pessoal de patrimônio, despesas e investimentos" />
+    <title>Finanças Pessoais</title>
+    <!-- Aplica o tema antes da primeira pintura para evitar flash de tema claro. Padrão: escuro. -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('financas.tema') !== 'claro') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

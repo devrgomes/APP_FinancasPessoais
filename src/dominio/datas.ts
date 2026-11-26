@@ -50,3 +50,8 @@ export function diasEntre(inicio: DataISO, fim: DataISO): number {
 export function somarDias(data: DataISO, dias: number): DataISO {
   return new Date(Date.parse(`${data}T00:00:00Z`) + dias * 86400000).toISOString().slice(0, 10)
 }
+
+/** Último dia do mês da referência (ex.: '2026-02' -> '2026-02-28'). */
+export function fimDoMes(ref: RefFatura): DataISO {
+  return diaDoMes(ref, 31)
+}

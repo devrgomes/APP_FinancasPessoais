@@ -1,0 +1,8 @@
+import type { Cadastros, Evento } from '../dominio/tipos'
+
+/** Contrato de persistência. A interface e os serviços não conhecem o armazenamento concreto. */
+export interface RepositorioFinanceiro {
+  carregar(): Promise<{ cadastros: Cadastros; eventos: Evento[] }>
+  adicionarEvento(evento: Evento): Promise<void>
+  salvarCadastros(cadastros: Cadastros): Promise<void>
+}

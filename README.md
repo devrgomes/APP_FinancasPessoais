@@ -2,7 +2,7 @@
 
 Aplicação pessoal para controle de patrimônio, receitas, despesas, cartões de crédito, investimentos e metas. Projetada como PWA: funciona no computador, no Android e no iOS a partir de uma única base de código.
 
-> **Status:** Fase 0 concluída (fundação). Dados fictícios e armazenamento local serão introduzidos na Fase 1.
+> **Status:** Fase 1 implementada (domínio, cartões, patrimônio, persistência e testes de consistência). Interface financeira na Fase 2.
 
 ## Requisitos
 
@@ -54,4 +54,6 @@ A interface depende dos serviços e do domínio; o domínio não depende de nada
 ## Pendências conhecidas
 
 - Ícones PNG (192, 512 e 180 px para iOS) ainda não criados; o protótipo usa SVG.
-- Protótipo ainda sem dados fictícios e sem telas além do shell.
+- Interface financeira (telas) e dados fictícios: Fase 2.
+- Adaptador IndexedDB sem teste automatizado (exige navegador): validar manualmente.
+- Ícones PNG para iOS e Android (ver Fase 0).

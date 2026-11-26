@@ -1,10 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { restaurarDadosFicticios } from '../dados-ficticios'
-import { montarVisaoInicio, type VisaoInicio } from '../servicos/visaoInicio'
+import type { Cadastros, Evento } from '../dominio/tipos'
+import { montarVisaoInicio } from '../servicos/visaoInicio'
 import { aplicarTema, lerTemaSalvo, resolverTema, type Tema } from '../tema'
 import { dataDeHoje, formatarDataISO } from './formato'
+import { FormularioLancamento } from './FormularioLancamento'
 import { garantirDadosIniciais, repositorio } from './repositorio'
 import { TelaInicio } from './TelaInicio'
+
+interface Estado {
+  cadastros: Cadastros
+  eventos: Evento[]
+}
 
 function mensagemDe(e: unknown): string {
   return e instanceof Error ? e.message : 'Erro inesperado'
@@ -12,7 +19,8 @@ function mensagemDe(e: unknown): string {
 
 export function App() {
   const [tema, setTema] = useState<Tema>(() => resolverTema(lerTemaSalvo()))
-  const [visao, setVisao] = useState<VisaoInicio | null>(null)
+  const [estado, setEstado] = useState<Estado | null>(null)
+  const [formAberto, setFormAberto] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
 
@@ -22,8 +30,7 @@ export function App() {
 
   async function carregar(): Promise<void> {
     await garantirDadosIniciais()
-    const { cadastros, eventos } = await repositorio.carregar()
-    setVisao(montarVisaoInicio(cadastros, eventos, dataDeHoje()))
+    setEstado(await repositorio.carregar())
   }
 
   useEffect(() => {
@@ -31,6 +38,12 @@ export function App() {
     // carregamento inicial único
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // a Tela de Início é recalculada sempre que os dados mudam, pelo domínio
+  const visao = useMemo(
+    () => (estado ? montarVisaoInicio(estado.cadastros, estado.eventos, dataDeHoje()) : null),
+    [estado],
+  )
 
   async function restaurar(): Promise<void> {
     setOcupado(true)
@@ -42,6 +55,15 @@ export function App() {
       setErro(mensagemDe(e))
     } finally {
       setOcupado(false)
+    }
+  }
+
+  async function aoSalvarLancamento(): Promise<void> {
+    setFormAberto(false)
+    try {
+      await carregar()
+    } catch (e) {
+      setErro(mensagemDe(e))
     }
   }
 
@@ -88,6 +110,25 @@ export function App() {
           !erro && <p className="px-4 py-10 text-center text-sm text-zinc-500">Carregando…</p>
         )}
       </main>
+
+      {estado && (
+        <button
+          type="button"
+          onClick={() => setFormAberto(true)}
+          aria-label="Novo lançamento"
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] right-5 z-40 flex size-14 items-center justify-center rounded-full bg-zinc-900 text-3xl leading-none text-white shadow-lg hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 lg:bottom-8 lg:right-8"
+        >
+          +
+        </button>
+      )}
+
+      {formAberto && estado && (
+        <FormularioLancamento
+          cadastros={estado.cadastros}
+          onFechar={() => setFormAberto(false)}
+          onSalvo={aoSalvarLancamento}
+        />
+      )}
     </div>
   )
 }

@@ -34,8 +34,9 @@ const PONTO: Record<string, string> = {
   emerald: 'bg-emerald-400',
 }
 
-const LABEL = 'mb-1.5 block text-xs font-medium text-zinc-500 dark:text-zinc-400'
-const CAMPO = 'w-full rounded-xl border border-zinc-200 bg-white px-3 py-3 text-base outline-none focus:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:focus:border-zinc-500'
+const LABEL = 'mb-1 block text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400'
+const CAMPO =
+  'w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:focus:border-zinc-500'
 
 function Segmento<T extends string>({
   opcoes,
@@ -55,7 +56,7 @@ function Segmento<T extends string>({
           role="radio"
           aria-checked={valor === v}
           onClick={() => onChange(v)}
-          className={`rounded-lg py-2 text-sm font-medium transition-colors ${
+          className={`rounded-lg py-1.5 text-sm font-medium transition-colors ${
             valor === v ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-100' : 'text-zinc-500 dark:text-zinc-400'
           }`}
         >
@@ -118,39 +119,42 @@ export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 lg:items-center" onClick={onFechar}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 lg:items-center"
+      onClick={onFechar}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onFechar()
+      }}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Novo lançamento"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] text-zinc-900 shadow-xl dark:bg-zinc-900 dark:text-zinc-100 lg:rounded-2xl"
+        className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] text-zinc-900 shadow-xl dark:bg-zinc-900 dark:text-zinc-100 lg:rounded-2xl lg:p-5"
       >
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700 lg:hidden" />
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700 lg:hidden" />
 
-        <div className="mb-4">
-          <Segmento
-            opcoes={[
-              ['despesa', 'Despesa'],
-              ['receita', 'Receita'],
-            ]}
-            valor={r.natureza}
-            onChange={trocarNatureza}
-          />
-        </div>
+        <Segmento
+          opcoes={[
+            ['despesa', 'Despesa'],
+            ['receita', 'Receita'],
+          ]}
+          valor={r.natureza}
+          onChange={trocarNatureza}
+        />
 
         <input
           inputMode="numeric"
           autoComplete="off"
-          autoFocus
           placeholder="R$ 0,00"
           aria-label="Valor"
           value={textoDoValor(r.centavos)}
           onChange={(e) => atualizar({ centavos: valorDoCampo(e.target.value) })}
-          className="w-full bg-transparent text-center text-[clamp(2.25rem,12vw,3rem)] font-semibold tabular-nums tracking-tight outline-none placeholder:text-zinc-300 dark:placeholder:text-zinc-600"
+          className="my-2 w-full bg-transparent text-center text-[clamp(1.75rem,8.5vw,2.25rem)] font-semibold tabular-nums tracking-tight outline-none placeholder:text-zinc-300 dark:placeholder:text-zinc-600"
         />
 
-        <div className="mt-5 space-y-4">
+        <div className="space-y-3">
           <div>
             <label className={LABEL} htmlFor="descricao">Descrição</label>
             <input
@@ -165,14 +169,14 @@ export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
 
           <div>
             <span className={LABEL}>Categoria</span>
-            <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
               {categorias.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   aria-pressed={r.categoriaId === c.id}
                   onClick={() => atualizar({ categoriaId: c.id })}
-                  className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-sm transition-colors ${
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
                     r.categoriaId === c.id
                       ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
                       : 'border-zinc-200 dark:border-zinc-700'
@@ -191,7 +195,7 @@ export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
           </div>
 
           {r.natureza === 'despesa' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <span className={LABEL}>Forma de pagamento</span>
               <Segmento
                 opcoes={[
@@ -252,7 +256,7 @@ export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
         </div>
 
         {erro && (
-          <p role="alert" className="mt-4 text-sm text-rose-600 dark:text-rose-400">
+          <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
             {erro}
           </p>
         )}
@@ -261,7 +265,7 @@ export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
           type="button"
           onClick={salvar}
           disabled={salvando || r.centavos <= 0}
-          className={`mt-5 w-full rounded-2xl py-4 text-base font-semibold text-white transition-colors disabled:opacity-50 ${
+          className={`mt-4 w-full rounded-2xl py-3.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 ${
             r.natureza === 'receita' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
           }`}
         >

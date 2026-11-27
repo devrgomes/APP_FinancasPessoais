@@ -5,6 +5,7 @@ import { montarVisaoInicio } from '../servicos/visaoInicio'
 import { aplicarTema, lerTemaSalvo, resolverTema, type Tema } from '../tema'
 import { dataDeHoje, formatarDataISO } from './formato'
 import { FormularioLancamento } from './FormularioLancamento'
+import { ListaLancamentos } from './ListaLancamentos'
 import { garantirDadosIniciais, repositorio } from './repositorio'
 import { TelaInicio } from './TelaInicio'
 
@@ -12,6 +13,8 @@ interface Estado {
   cadastros: Cadastros
   eventos: Evento[]
 }
+
+type Tela = 'inicio' | 'lancamentos'
 
 function mensagemDe(e: unknown): string {
   return e instanceof Error ? e.message : 'Erro inesperado'
@@ -21,6 +24,7 @@ export function App() {
   const [tema, setTema] = useState<Tema>(() => resolverTema(lerTemaSalvo()))
   const [estado, setEstado] = useState<Estado | null>(null)
   const [formAberto, setFormAberto] = useState(false)
+  const [tela, setTela] = useState<Tela>('inicio')
   const [erro, setErro] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
 
@@ -74,7 +78,7 @@ export function App() {
       <header className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-zinc-50/85 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur dark:bg-[#0f1113]/85 lg:px-8">
         <div className="min-w-0">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">{visao ? formatarDataISO(visao.hoje) : ' '}</p>
-          <h1 className="text-lg font-semibold">Início</h1>
+          <h1 className="text-lg font-semibold">{tela === 'inicio' ? 'Início' : 'Lançamentos'}</h1>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {import.meta.env.DEV && (
@@ -88,6 +92,13 @@ export function App() {
               Restaurar
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setTela(tela === 'inicio' ? 'lancamentos' : 'inicio')}
+            className="rounded-lg px-2 py-1.5 text-xs text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+          >
+            {tela === 'inicio' ? 'Lançamentos' : 'Início'}
+          </button>
           <button
             type="button"
             onClick={alternarTema}
@@ -104,7 +115,9 @@ export function App() {
             {erro}
           </p>
         )}
-        {visao ? (
+        {tela === 'lancamentos' && estado ? (
+          <ListaLancamentos eventos={estado.eventos} onVoltar={() => setTela('inicio')} />
+        ) : visao ? (
           <TelaInicio visao={visao} />
         ) : (
           !erro && <p className="px-4 py-10 text-center text-sm text-zinc-500">Carregando…</p>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CATEGORIAS_PADRAO, categoriasDisponiveis } from '../dominio/categorias'
 import { formatarBRL } from '../dominio/dinheiro'
 import type { Cadastros } from '../dominio/tipos'
@@ -88,6 +88,15 @@ export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
   const [erro, setErro] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
 
+  // trava a rolagem da página de fundo enquanto o formulário está aberto
+  useEffect(() => {
+    const anterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = anterior
+    }
+  }, [])
+
   const atualizar = (parcial: Partial<Rascunho>) => setR((atual) => ({ ...atual, ...parcial }))
   const categorias = categoriasDisponiveis(CATEGORIAS_PADRAO, r.natureza)
   const contas = cadastros.contas.filter((c) => !c.reservada)
@@ -121,6 +130,9 @@ export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 lg:items-center"
+      onTouchMove={(e) => {
+        if (e.target === e.currentTarget) e.preventDefault()
+      }}
       onClick={onFechar}
       onKeyDown={(e) => {
         if (e.key === 'Escape') onFechar()
@@ -131,7 +143,7 @@ export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
         aria-modal="true"
         aria-label="Novo lançamento"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] text-zinc-900 shadow-xl dark:bg-zinc-900 dark:text-zinc-100 lg:rounded-2xl lg:p-5"
+        className="max-h-[85dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] text-zinc-900 shadow-xl dark:bg-zinc-900 dark:text-zinc-100 lg:rounded-2xl lg:p-5"
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700 lg:hidden" />
 

@@ -19,12 +19,56 @@ export interface Snapshot {
 }
 
 /**
+ * Saldo de cada conta na data de referência. Fonte única para o saldo das contas:
+ * usada pelo patrimônio e pela regra de saldo suficiente nas despesas.
+ */
+export function saldosContas(cad: Cadastros, eventos: Evento[], dataRef: DataISO): Map<string, number> {
+  const saldo = new Map<string, number>(cad.contas.map((c): [string, number] => [c.id, c.saldoInicial]))
+  const soma = (chave: string, valor: number) => saldo.set(chave, (saldo.get(chave) ?? 0) + valor)
+
+  for (const e of eventos) {
+    if (e.data > dataRef) continue
+    switch (e.tipo) {
+      case 'receita':
+        soma(e.contaId, e.valor)
+        break
+      case 'despesa':
+        soma(e.contaId, -e.valor)
+        break
+      case 'transferencia':
+        soma(e.origemId, -e.valor)
+        soma(e.destinoId, e.valor)
+        break
+      case 'aporte':
+        soma(e.contaId, -e.valor)
+        break
+      case 'resgate':
+        soma(e.contaId, e.valorBruto - e.impostos)
+        break
+      case 'pagamento_fatura':
+        soma(e.contaId, -e.valor)
+        break
+      case 'pagamento_divida':
+        soma(e.contaId, -e.valor)
+        break
+      case 'estorno_lancamento':
+        soma(e.contaId, e.naturezaOriginal === 'receita' ? -e.valor : e.valor)
+        break
+      default:
+        // compras e estornos no cartão não movimentam conta
+        break
+    }
+  }
+  return saldo
+}
+
+/**
  * Patrimônio líquido na data de referência, por saldos (não por soma de impactos).
  * Compras no cartão entram como obrigação no momento da compra; pagamentos reduzem caixa e obrigação juntos.
  */
 export function calcularSnapshot(cad: Cadastros, eventos: Evento[], dataRef: DataISO): Snapshot {
   const ev = eventos.filter((e) => e.data <= dataRef)
-  const saldoContas = new Map<string, number>(cad.contas.map((c): [string, number] => [c.id, c.saldoInicial]))
+  const saldoContas = saldosContas(cad, ev, dataRef)
   const saldoInv = new Map<string, number>()
   const valorBens = new Map<string, number>(cad.bens.map((b): [string, number] => [b.id, b.valorInicial]))
   const saldoDividas = new Map<string, number>(cad.dividas.map((d): [string, number] => [d.id, d.saldoInicial]))
@@ -32,22 +76,10 @@ export function calcularSnapshot(cad: Cadastros, eventos: Evento[], dataRef: Dat
 
   for (const e of ev) {
     switch (e.tipo) {
-      case 'receita':
-        soma(saldoContas, e.contaId, e.valor)
-        break
-      case 'despesa':
-        soma(saldoContas, e.contaId, -e.valor)
-        break
-      case 'transferencia':
-        soma(saldoContas, e.origemId, -e.valor)
-        soma(saldoContas, e.destinoId, e.valor)
-        break
       case 'aporte':
-        soma(saldoContas, e.contaId, -e.valor)
         soma(saldoInv, e.investimentoId, e.valor)
         break
       case 'resgate':
-        soma(saldoContas, e.contaId, e.valorBruto - e.impostos)
         soma(saldoInv, e.investimentoId, -e.valorBruto)
         break
       case 'rendimento':
@@ -56,16 +88,10 @@ export function calcularSnapshot(cad: Cadastros, eventos: Evento[], dataRef: Dat
       case 'valorizacao_bem':
         soma(valorBens, e.bemId, e.valor)
         break
-      case 'pagamento_fatura':
-        soma(saldoContas, e.contaId, -e.valor)
-        break
       case 'pagamento_divida':
-        soma(saldoContas, e.contaId, -e.valor)
         soma(saldoDividas, e.dividaId, -e.valor)
         break
-      case 'compra_cartao':
-      case 'estorno_compra':
-        // obrigações de cartão são derivadas das faturas abaixo
+      default:
         break
     }
   }
@@ -142,6 +168,8 @@ export function impactoNoPatrimonio(e: Evento): { delta: number; grupo: GrupoImp
       return { delta: -e.valor, grupo: 'economia' }
     case 'estorno_compra':
       return { delta: e.valor, grupo: 'economia' }
+    case 'estorno_lancamento':
+      return { delta: e.naturezaOriginal === 'receita' ? -e.valor : e.valor, grupo: 'economia' }
     case 'rendimento':
       return { delta: e.valor, grupo: 'rendimento' }
     case 'resgate':

@@ -1,4 +1,5 @@
 import { planejarCompraCartao } from '../dominio/cartoes'
+import { VALOR_MAXIMO } from '../dominio/limites'
 import type { DataISO } from '../dominio/datas'
 import { formatarBRL } from '../dominio/dinheiro'
 import type { Cartao } from '../dominio/tipos'
@@ -38,6 +39,7 @@ export interface Rascunho {
 /** Validação de preenchimento da tela. As regras financeiras ficam no domínio. */
 export function validarRascunho(r: Rascunho): string | null {
   if (r.centavos <= 0) return 'Informe o valor do lançamento'
+  if (r.centavos > VALOR_MAXIMO) return `O valor máximo por lançamento é ${formatarBRL(VALOR_MAXIMO)}`
   if (!r.categoriaId) return 'Escolha uma categoria'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.data)) return 'Informe a data'
   const usaCartao = r.natureza === 'despesa' && r.formaPagamento === 'cartao'

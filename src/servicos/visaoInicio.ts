@@ -39,6 +39,16 @@ export interface VisaoInicio {
  * Não há cálculo financeiro novo aqui: cada número vem de calcularSnapshot,
  * calcularDisponibilidade ou calcularEvolucao.
  */
+/**
+ * Percentual só é exibido quando a variação fica abaixo de 100% da base.
+ * Evita valores como -2287366% quando o patrimônio inicial é quase zero.
+ */
+function percentualVisivel(variacao: number, base: number): number | null {
+  if (base === 0) return null
+  const pct = (variacao / base) * 100
+  return Math.abs(pct) < 100 ? pct : null
+}
+
 export function montarVisaoInicio(cadastros: Cadastros, eventos: Evento[], hoje: DataISO): VisaoInicio {
   const refHoje = refDe(hoje)
   const refs = Array.from({ length: 12 }, (_, i) => adicionarMeses(refHoje, i - 11))
@@ -68,7 +78,7 @@ export function montarVisaoInicio(cadastros: Cadastros, eventos: Evento[], hoje:
     hoje,
     patrimonioLiquido: snap.patrimonioLiquido,
     variacaoMes: mesAtual.variacao,
-    variacaoMesPercentual: inicioMes !== 0 ? (mesAtual.variacao / inicioMes) * 100 : null,
+    variacaoMesPercentual: percentualVisivel(mesAtual.variacao, inicioMes),
     caixaTotal: snap.caixa,
     faturasAbertas: snap.faturasAteAtual,
     disponivelParaGastar: disp.disponivelParaGastar,

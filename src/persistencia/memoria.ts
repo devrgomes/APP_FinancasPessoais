@@ -12,6 +12,9 @@ export function criarRepositorioMemoria(cadastros: Cadastros, eventos: Evento[] 
     async adicionarEvento(evento) {
       lista.push(evento)
     },
+    async adicionarEventos(novos) {
+      lista.push(...novos)
+    },
     async salvarCadastros(novos) {
       estadoCadastros = novos
     },

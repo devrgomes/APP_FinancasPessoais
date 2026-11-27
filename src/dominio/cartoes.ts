@@ -98,6 +98,8 @@ export function validarEstornoCompra(cartao: Cartao, eventos: Evento[], compraId
   const simulado: Evento = { id: '__simulado__', data: dataRef, tipo: 'estorno_compra', compraId, valor: 0 }
   const faturas = calcularFaturas(cartao, [...eventos, simulado], dataRef)
   if (faturas.some((f) => f.saldo < 0)) {
-    throw new Error('Estorno deixaria a fatura com pagamento maior que o total')
+    throw new Error(
+      'Esta compra já tem parcelas pagas: a fatura ficaria com pagamento maior que o total. Estorne o pagamento da fatura antes.',
+    )
   }
 }

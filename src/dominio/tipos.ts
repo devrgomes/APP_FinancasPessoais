@@ -64,11 +64,14 @@ interface Comum {
   data: DataISO
   descricao?: string
   categoriaId?: string
+  /** Quando este lançamento corrige outro: id do lançamento substituído (rastreabilidade). */
+  substituiId?: string
 }
 
 /**
  * Livro de eventos imutável: cada movimentação é um fato datado.
  * Saldos, faturas e patrimônio são derivados por replay, nunca armazenados.
+ * Exclusões e correções são eventos de estorno, nunca apagam o registro original.
  */
 export type Evento = Comum &
   (
@@ -76,6 +79,13 @@ export type Evento = Comum &
     | { tipo: 'despesa'; contaId: string; valor: number }
     | { tipo: 'compra_cartao'; cartaoId: string; valor: number; parcelas: ParcelaPlanejada[] }
     | { tipo: 'estorno_compra'; compraId: string; valor: number }
+    | {
+        tipo: 'estorno_lancamento'
+        lancamentoId: string
+        naturezaOriginal: 'receita' | 'despesa'
+        contaId: string
+        valor: number
+      }
     | { tipo: 'pagamento_fatura'; cartaoId: string; contaId: string; faturaRef: RefFatura; valor: number }
     | { tipo: 'transferencia'; origemId: string; destinoId: string; valor: number }
     | { tipo: 'aporte'; contaId: string; investimentoId: string; valor: number }

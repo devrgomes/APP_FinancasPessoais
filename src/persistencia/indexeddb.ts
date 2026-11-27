@@ -59,6 +59,15 @@ export function criarRepositorioIndexedDB(): RepositorioFinanceiro {
       await concluida(tx)
     },
 
+    async adicionarEventos(novos) {
+      const db = await obterBanco()
+      const tx = db.transaction(LOJA_EVENTOS, 'readwrite')
+      const loja = tx.objectStore(LOJA_EVENTOS)
+      for (const e of novos) loja.add(e)
+      // uma única transação: se qualquer inserção falhar, nada é gravado
+      await concluida(tx)
+    },
+
     async salvarCadastros(cadastros) {
       const db = await obterBanco()
       const tx = db.transaction(LOJA_CADASTROS, 'readwrite')

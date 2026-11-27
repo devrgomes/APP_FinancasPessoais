@@ -88,8 +88,12 @@ export function GraficoEvolucao({ pontos }: { pontos: PontoEvolucao[] }) {
       <line x1={0} x2={LARGURA} y1={yZero} y2={yZero} stroke="currentColor" strokeOpacity={0.2} strokeWidth={1} />
       {pontos.map((p, i) => {
         const x = i * passo + (passo - larguraBarra) / 2
+        const atual = i === pontos.length - 1
         return (
           <g key={p.ref}>
+            {atual && (
+              <rect x={i * passo} y={0} width={passo} height={ALTURA} fill="currentColor" fillOpacity={0.08} rx={6} />
+            )}
             {retangulosDo(p, escala, yZero).map((r) => (
               <rect key={r.chave} x={x} y={r.y} width={larguraBarra} height={Math.max(r.altura, 0)} rx={2} fill={r.cor}>
                 <title>{`${p.rotulo} · ${r.titulo}`}</title>
@@ -100,7 +104,8 @@ export function GraficoEvolucao({ pontos }: { pontos: PontoEvolucao[] }) {
               y={ALTURA - 4}
               textAnchor="middle"
               fontSize={11}
-              className="fill-zinc-500 dark:fill-zinc-400"
+              fontWeight={atual ? 700 : 400}
+              className={atual ? 'fill-zinc-900 dark:fill-zinc-100' : 'fill-zinc-500 dark:fill-zinc-400'}
             >
               {p.rotulo}
             </text>

@@ -21,6 +21,9 @@ export const CATEGORIAS_PADRAO: Categoria[] = [
   { id: 'assinaturas', nome: 'Assinaturas', icone: 'repeat', cor: 'indigo', tipo: 'despesa', ativa: true },
   { id: 'saude', nome: 'Saúde', icone: 'heart', cor: 'rose', tipo: 'despesa', ativa: true },
   { id: 'vestuario', nome: 'Vestuário', icone: 'shirt', cor: 'pink', tipo: 'despesa', ativa: true },
+  { id: 'moradia', nome: 'Moradia', icone: 'home', cor: 'sky', tipo: 'despesa', ativa: true },
+  { id: 'casa', nome: 'Casa', icone: 'sofa', cor: 'indigo', tipo: 'despesa', ativa: true },
+  { id: 'viagem', nome: 'Viagem', icone: 'plane', cor: 'pink', tipo: 'despesa', ativa: true },
   { id: 'freelance', nome: 'Freelance', icone: 'briefcase', cor: 'teal', tipo: 'receita', ativa: true },
   { id: 'salario', nome: 'Salário', icone: 'wallet', cor: 'emerald', tipo: 'receita', ativa: true },
 ]

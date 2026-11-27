@@ -2,10 +2,20 @@ import { describe, it, expect } from 'vitest'
 import { CATEGORIAS_PADRAO, buscarCategoria, categoriasDisponiveis } from './categorias'
 
 describe('categorias', () => {
-  it('separa categorias de despesa e de receita', () => {
+  it('separa categorias de despesa e de receita, na ordem do catálogo', () => {
     const despesas = categoriasDisponiveis(CATEGORIAS_PADRAO, 'despesa').map((c) => c.id)
     const receitas = categoriasDisponiveis(CATEGORIAS_PADRAO, 'receita').map((c) => c.id)
-    expect(despesas).toEqual(['alimentacao', 'transporte', 'lazer', 'assinaturas', 'saude', 'vestuario'])
+    expect(despesas).toEqual([
+      'alimentacao',
+      'transporte',
+      'lazer',
+      'assinaturas',
+      'saude',
+      'vestuario',
+      'moradia',
+      'casa',
+      'viagem',
+    ])
     expect(receitas).toEqual(['freelance', 'salario'])
   })
 

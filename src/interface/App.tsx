@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { restaurarDadosFicticios } from '../dados-ficticios'
+import type { LancamentoLista } from '../dominio/lancamentos'
 import type { Cadastros, Evento } from '../dominio/tipos'
 import { montarVisaoInicio } from '../servicos/visaoInicio'
 import { aplicarTema, lerTemaSalvo, resolverTema, type Tema } from '../tema'
+import { ConfirmarExclusao } from './ConfirmarExclusao'
 import { dataDeHoje, formatarDataISO } from './formato'
 import { FormularioLancamento } from './FormularioLancamento'
 import { ListaLancamentos } from './ListaLancamentos'
@@ -16,6 +18,12 @@ interface Estado {
 
 type Tela = 'inicio' | 'lancamentos'
 
+/** Uma ação por vez: criar, editar ou excluir. */
+type Acao =
+  | { tipo: 'novo' }
+  | { tipo: 'editar'; evento: Evento }
+  | { tipo: 'excluir'; lancamento: LancamentoLista }
+
 function mensagemDe(e: unknown): string {
   return e instanceof Error ? e.message : 'Erro inesperado'
 }
@@ -23,7 +31,7 @@ function mensagemDe(e: unknown): string {
 export function App() {
   const [tema, setTema] = useState<Tema>(() => resolverTema(lerTemaSalvo()))
   const [estado, setEstado] = useState<Estado | null>(null)
-  const [formAberto, setFormAberto] = useState(false)
+  const [acao, setAcao] = useState<Acao | null>(null)
   const [tela, setTela] = useState<Tela>('inicio')
   const [erro, setErro] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
@@ -62,13 +70,22 @@ export function App() {
     }
   }
 
-  async function aoSalvarLancamento(): Promise<void> {
-    setFormAberto(false)
+  async function aoConcluirAcao(): Promise<void> {
+    setAcao(null)
     try {
       await carregar()
     } catch (e) {
       setErro(mensagemDe(e))
     }
+  }
+
+  function iniciarEdicao(id: string): void {
+    const evento = estado?.eventos.find((e) => e.id === id)
+    if (!evento) {
+      setErro('Lançamento não encontrado')
+      return
+    }
+    setAcao({ tipo: 'editar', evento })
   }
 
   const alternarTema = () => setTema((atual) => (atual === 'escuro' ? 'claro' : 'escuro'))
@@ -116,7 +133,12 @@ export function App() {
           </p>
         )}
         {tela === 'lancamentos' && estado ? (
-          <ListaLancamentos eventos={estado.eventos} onVoltar={() => setTela('inicio')} />
+          <ListaLancamentos
+            eventos={estado.eventos}
+            onVoltar={() => setTela('inicio')}
+            onEditar={iniciarEdicao}
+            onExcluir={(lancamento) => setAcao({ tipo: 'excluir', lancamento })}
+          />
         ) : visao ? (
           <TelaInicio visao={visao} />
         ) : (
@@ -127,7 +149,7 @@ export function App() {
       {estado && (
         <button
           type="button"
-          onClick={() => setFormAberto(true)}
+          onClick={() => setAcao({ tipo: 'novo' })}
           aria-label="Novo lançamento"
           className="fixed bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] right-5 z-40 flex size-14 items-center justify-center rounded-full bg-zinc-900 text-3xl leading-none text-white shadow-lg hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 lg:bottom-8 lg:right-8"
         >
@@ -135,12 +157,19 @@ export function App() {
         </button>
       )}
 
-      {formAberto && estado && (
+      {acao?.tipo === 'novo' && estado && (
+        <FormularioLancamento cadastros={estado.cadastros} onFechar={() => setAcao(null)} onSalvo={aoConcluirAcao} />
+      )}
+      {acao?.tipo === 'editar' && estado && (
         <FormularioLancamento
           cadastros={estado.cadastros}
-          onFechar={() => setFormAberto(false)}
-          onSalvo={aoSalvarLancamento}
+          edicao={{ lancamentoId: acao.evento.id, evento: acao.evento }}
+          onFechar={() => setAcao(null)}
+          onSalvo={aoConcluirAcao}
         />
+      )}
+      {acao?.tipo === 'excluir' && (
+        <ConfirmarExclusao lancamento={acao.lancamento} onCancelar={() => setAcao(null)} onConfirmado={aoConcluirAcao} />
       )}
     </div>
   )

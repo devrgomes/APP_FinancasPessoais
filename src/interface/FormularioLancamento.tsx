@@ -3,10 +3,14 @@ import { CATEGORIAS_PADRAO, categoriasDisponiveis } from '../dominio/categorias'
 import { formatarBRL } from '../dominio/dinheiro'
 import type { Cadastros } from '../dominio/tipos'
 import { criarServicoLancamentos } from '../servicos/lancamentos'
+import { criarServicoCorrecoes } from '../servicos/correcoes'
+import type { Evento } from '../dominio/tipos'
 import { dataDeHoje } from './formato'
 import {
   PARCELAS_OPCOES,
   montarNovoLancamento,
+  paraNovoLancamento,
+  rascunhoDeEvento,
   novoId,
   resumoCompraCartao,
   textoDoValor,
@@ -20,6 +24,8 @@ interface Props {
   cadastros: Cadastros
   onFechar: () => void
   onSalvo: () => void
+  /** Presente quando o formulário está editando um lançamento existente (correção por estorno). */
+  edicao?: { lancamentoId: string; evento: Evento }
 }
 
 // classes completas para o Tailwind encontrar cada cor
@@ -83,8 +89,8 @@ function rascunhoInicial(cadastros: Cadastros): Rascunho {
   }
 }
 
-export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
-  const [r, setR] = useState<Rascunho>(() => rascunhoInicial(cadastros))
+export function FormularioLancamento({ cadastros, onFechar, onSalvo, edicao }: Props) {
+  const [r, setR] = useState<Rascunho>(() => (edicao ? rascunhoDeEvento(edicao.evento) : rascunhoInicial(cadastros)))
   const [erro, setErro] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
 
@@ -118,7 +124,15 @@ export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
     setSalvando(true)
     setErro(null)
     try {
-      await criarServicoLancamentos(repositorio).registrar(montarNovoLancamento(r, novoId()))
+      if (edicao) {
+        await criarServicoCorrecoes(repositorio).corrigir({
+          idCorrecao: novoId(),
+          lancamentoId: edicao.lancamentoId,
+          novo: paraNovoLancamento(r),
+        })
+      } else {
+        await criarServicoLancamentos(repositorio).registrar(montarNovoLancamento(r, novoId()))
+      }
       onSalvo()
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível salvar')
@@ -281,7 +295,7 @@ export function FormularioLancamento({ cadastros, onFechar, onSalvo }: Props) {
             r.natureza === 'receita' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
           }`}
         >
-          {salvando ? 'Salvando…' : `Salvar ${r.natureza} de ${formatarBRL(r.centavos)}`}
+          {salvando ? 'Salvando…' : edicao ? `Salvar alteração de ${formatarBRL(r.centavos)}` : `Salvar ${r.natureza} de ${formatarBRL(r.centavos)}`}
         </button>
       </div>
     </div>

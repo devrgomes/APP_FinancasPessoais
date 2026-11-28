@@ -1,4 +1,5 @@
 import { planejarCompraCartao } from '../dominio/cartoes'
+import type { Evento } from '../dominio/tipos'
 import { VALOR_MAXIMO } from '../dominio/limites'
 import type { DataISO } from '../dominio/datas'
 import { formatarBRL } from '../dominio/dinheiro'
@@ -52,10 +53,10 @@ export function validarRascunho(r: Rascunho): string | null {
   return null
 }
 
-export function montarNovoLancamento(r: Rascunho, id: string): NovoLancamento {
+/** Lançamento sem id: usado tanto na criação quanto na correção (que gera o próprio id). */
+export function paraNovoLancamento(r: Rascunho): Omit<NovoLancamento, 'id'> {
   const usaCartao = r.natureza === 'despesa' && r.formaPagamento === 'cartao'
   return {
-    id,
     natureza: r.natureza,
     valor: r.centavos,
     descricao: r.descricao.trim() || undefined,
@@ -65,6 +66,40 @@ export function montarNovoLancamento(r: Rascunho, id: string): NovoLancamento {
       ? { tipo: 'cartao', cartaoId: r.cartaoId, numeroParcelas: r.parcelado ? r.numeroParcelas : 1 }
       : { tipo: 'conta', contaId: r.contaId },
   }
+}
+
+export function montarNovoLancamento(r: Rascunho, id: string): NovoLancamento {
+  return { id, ...paraNovoLancamento(r) }
+}
+
+/** Preenche o formulário com um lançamento existente (para edição). */
+export function rascunhoDeEvento(e: Evento): Rascunho {
+  const comum: Rascunho = {
+    natureza: 'despesa',
+    centavos: 0,
+    descricao: e.descricao ?? '',
+    categoriaId: e.categoriaId ?? '',
+    data: e.data,
+    formaPagamento: 'conta',
+    contaId: '',
+    cartaoId: '',
+    parcelado: false,
+    numeroParcelas: 2,
+  }
+  if (e.tipo === 'receita') return { ...comum, natureza: 'receita', centavos: e.valor, contaId: e.contaId }
+  if (e.tipo === 'despesa') return { ...comum, centavos: e.valor, contaId: e.contaId }
+  if (e.tipo === 'compra_cartao') {
+    const n = e.parcelas.length
+    return {
+      ...comum,
+      centavos: e.valor,
+      formaPagamento: 'cartao',
+      cartaoId: e.cartaoId,
+      parcelado: n > 1,
+      numeroParcelas: n,
+    }
+  }
+  throw new Error('Só receitas, despesas e compras no cartão podem ser editadas')
 }
 
 /**
